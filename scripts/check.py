@@ -73,13 +73,31 @@ from collections import Counter
 from zipfile import ZipFile
 
 catalog=json.loads((out/'assets/catalog.json').read_text())
-assert len({entry['id'] for entry in catalog})==len(catalog)==156
-assert Counter(entry['origin'] for entry in catalog)==dict(OSI=126, SPDX=23, Other=6, AlephN=1)
+assert len({entry['id'] for entry in catalog})==len(catalog)==158
+assert Counter(entry['origin'] for entry in catalog)==dict(OSI=126, SPDX=23, Other=6, AlephN=1, Service=2)
 assert len({entry['url'] for entry in catalog})==len(catalog)
 for entry in catalog:
     assert all(entry[key].strip() for key in ('name','family','status','url','commercial','source','network','patent','distribution'))
     assert entry['url'].startswith(('https://','/licenses/arl-1.0'))
 assert [item['id'] for item in catalog if item['origin']=='AlephN']==['ARL-1.0']
+# Check license outcomes before generating public links and comparison actions.
+assert {item['id'] for item in catalog if item['origin']=='Service'}=={'BUSL-1.1','SSPL-1.0'}
+assert all(item['family']=='Source-available' for item in catalog if item['origin']=='Service')
+# No/Yes order matters, notably for the proprietary and service branches.
+import sys
+sys.path.insert(0, str(Path.cwd()))
+from license_tree import software
+def outcome(answers):
+    node=1
+    for answer in answers:
+        node=software[node][1 if answer=='N' else 2]
+    return node
+software_routes={'NY':'ARL-1.0','NNY':'Apache-2.0','NNNY':'BSD-3-Clause',
+    'NNNNY':('0BSD','MIT-0'),'NNNNN':('MIT','ISC'),
+    'YYY':'MPL-2.0','YYN':'LGPL-3.0-only','YNN':('GPL-3.0-only','GPL-2.0-only'),
+    'YNYY':'AGPL-3.0-only','YNYNY':'BUSL-1.1','YNYNN':'SSPL-1.0'}
+for path,expected in software_routes.items():
+    assert outcome(path)==expected,(path,expected)
 editions=['ARL-1.0.txt','ARL-1.0.md','ARL-1.0.pdf']
 for name in editions:
     assert (assets/('legalcode.'+name.split('.')[-1])).read_bytes()==Path('content',name).read_bytes()

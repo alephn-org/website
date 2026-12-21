@@ -19,7 +19,7 @@
     return a;
   };
   const labels={commercial:'Commercial use',source:'Source obligations',network:'Network services',patent:'Patent grant',distribution:'Distribution'};
-  const origins={OSI:'OSI directory',SPDX:'SPDX addition',Other:'Content & data',AlephN:'AlephN · No OSI approval'};
+  const origins={OSI:'OSI directory',SPDX:'SPDX addition',Other:'Content & data',Service:'Service terms · No OSI approval',AlephN:'AlephN · No OSI approval'};
   const map=new Map(catalog.map(o=>[o.id,o]));
   const params=new URLSearchParams(location.search);
   const unique=ids=>[...new Set(ids.filter(id=>map.has(id)))].slice(0,4);
@@ -236,7 +236,7 @@
   const plotOf=panel=>panel.querySelector('.flow-plot');
   function drawTree(){
     const plot=plotOf(activePanel);
-    if(current!=='tree'||!plot.clientWidth)return;
+    if(current!=='tree'||!plot.clientWidth||activePanel.id==='flow-software')return;
     const layer=plot.querySelector('svg');
     if(window.matchMedia('(max-width: 959px)').matches){layer.replaceChildren();return}
     const rect=plot.getBoundingClientRect();
@@ -261,28 +261,34 @@
     for(const n of activePanel.querySelectorAll('.on-route,.off-route,.next-step')){
       n.classList.remove('on-route','off-route','next-step');
     }
-    for(const b of activePanel.querySelectorAll('.answer'))b.setAttribute('aria-pressed','false');
+    for(const b of activePanel.querySelectorAll('.answer,.sw-pick'))b.setAttribute('aria-pressed','false');
     reset.disabled=true;
     find('pathStatus').textContent='';
   }
   function route(arm,focusNext){
     clearRoute();
-    const target=direct(arm,'.node')||direct(arm,'.decision-point');
+    const options=[...arm.querySelectorAll(':scope > .node')];
+    const target=options[0]||direct(arm,'.decision-point');
     const next=direct(target,'.leaf')||direct(target,'.question');
-    target.classList.add('next-step');
+    for(const item of options.length?options:[target])item.classList.add('next-step');
     const result=direct(target,'.leaf');
-    find('pathStatus').textContent=result?'Suggested license: '+result.dataset.id:next.textContent;
+    find('pathStatus').textContent=result ?
+      'Start with '+options.map(item=>direct(item,'.leaf').dataset.id).join(' or ') :
+      next.innerText||next.textContent;
     for(let n=arm;n;n=n.parentElement.closest('.choice')){
       n.classList.add('on-route');
       direct(n,'.answer').setAttribute('aria-pressed','true');
       const other=direct(n.parentElement,n.classList.contains('yes')?'.no':'.yes');
       other.classList.add('off-route');
     }
+    for(const b of activePanel.querySelectorAll('.sw-pick')){
+      b.setAttribute('aria-pressed',String(!!activePanel.querySelector('.sw-root > .'+b.dataset.branch+'.on-route')));
+    }
     reset.disabled=false;
     drawTree();
     if(focusNext){
       next.focus({preventScroll:true});
-      next.scrollIntoView({block:'nearest',inline:'nearest'});
+      next.scrollIntoView({block:activePanel.id==='flow-software'?'center':'nearest',inline:'nearest'});
     }
   }
   reset.onclick=()=>{
@@ -302,12 +308,29 @@
   }
   for(const panel of panels){
     const plot=plotOf(panel);
-    const layer=document.createElementNS(svgNS,'svg');
-    layer.setAttribute('aria-hidden','true');
-    layer.classList.add('flow-lines');
-    plot.prepend(layer);
+    if(panel.id!=='flow-software'){
+      const layer=document.createElementNS(svgNS,'svg');
+      layer.setAttribute('aria-hidden','true');
+      layer.classList.add('flow-lines');
+      plot.prepend(layer);
+    }
     for(const q of plot.querySelectorAll('.question'))q.tabIndex=-1;
     for(const b of plot.querySelectorAll('.answer'))b.onclick=()=>route(b.parentElement,true);
+    if(panel.id==='flow-software'){
+      const root=plot.querySelector('.sw-root');
+      const buttons=el('div',undefined,'sw-branches');
+      buttons.setAttribute('role','group');
+      buttons.setAttribute('aria-labelledby','software-q1');
+      for(const arm of root.querySelectorAll(':scope > .choice')){
+        const answer=direct(arm,'.answer');
+        const button=act(answer.textContent,()=>route(arm,true),'sw-pick');
+        button.dataset.branch=arm.classList.contains('yes')?'yes':'no';
+        button.setAttribute('aria-controls',direct(arm,'.decision-point > .question').id);
+        button.setAttribute('aria-pressed','false');
+        buttons.append(button);
+      }
+      root.querySelector('.question').after(buttons);
+    }
     for(const leaf of plot.querySelectorAll('.leaf')){
       leaf.addEventListener('click',event=>{
         if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey)route(leaf.closest('.choice'),false);

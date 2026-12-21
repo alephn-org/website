@@ -4,7 +4,7 @@ English, static and self-contained. The deployable tree is **dist/**. The intend
 
 ## Explore the site
 
-- [Choose a license](license_tree.py) offers three Yes/No charts for Software, Design and Data. Software opens first. MIT, Apache 2.0 and ARL share the closed-source branch. Click any answer to trace the path or select a license for an example. The searchable directory and comparisons keep their individual classifications and approval status. [Catalog notes](CATALOG.md) describe the OSI and SPDX snapshots, additional choices and counting rules.
+- [Choose a license](license_tree.py) offers three Yes/No charts for Software, Design and Data. Software opens first. Ten software questions lead to 14 licenses across 11 outcomes. The proprietary branch starts with ARL eligibility, followed by patent and notice choices. See the catalog for BUSL and SSPL alongside the OSI snapshot. Click any answer to trace the path or select a license for an example. The searchable directory and comparisons keep their individual classifications and approval status. [Catalog notes](CATALOG.md) describe the OSI and SPDX snapshots, additional choices and counting rules.
 - [ARL 1.0](content/ARL-1.0.txt) has a separate [adoption guide](content/HOW-TO-APPLY.md). The [design record](content/RFC-0001.md) explains the seven principles and unresolved questions.
 - [RFC Discussions](https://github.com/alephn-org/rfcs/discussions) is the public review forum. Changes to license terms belong in a new version in the [licenses repository](https://github.com/alephn-org/licenses).
 

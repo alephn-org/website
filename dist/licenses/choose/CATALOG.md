@@ -1,6 +1,6 @@
 # License catalog · 21 December 2026
 
-[assets/catalog.json](assets/catalog.json) contains 156 choices for side-by-side comparison. A choice can be a license text, a particular variant, a public domain instrument or an option about future versions. **126** counts records in the OSI directory snapshot. **156** counts options in this guide. Several options share a base text.
+[assets/catalog.json](assets/catalog.json) contains 158 choices for side-by-side comparison. A choice can be a license text, a particular variant, a public domain instrument or an option about future versions. **126** counts records in the OSI directory snapshot. **158** counts options in this guide. Several options share a base text.
 
 ## Sources and scope
 
@@ -9,16 +9,17 @@
 | OSI | 126 | All records from the [Open Source Initiative license API](https://opensource.org/api/license), including retired, superseded and project-specific items. Each link follows the record's HTML reference. |
 | SPDX | 23 | Additional non-deprecated identifiers flagged as OSI approved in the [SPDX License List](https://spdx.org/licenses/licenses.json) 3.29.0, released 16 September 2026. These include 17 versions or variants and six GNU later-version options. |
 | Other | 6 | CC0 1.0, CC BY 4.0, CC BY-SA 4.0, ODbL 1.0, ODC-By 1.0 and PDDL 1.0. Their SPDX links lead to the relevant terms. |
+| Service | 2 | [BUSL-1.1](https://spdx.org/licenses/BUSL-1.1.html) and [SSPL-1.0](https://spdx.org/licenses/SSPL-1.0.html) are source-available options for production or service use. Neither has OSI approval. |
 | AlephN | 1 | [ARL 1.0](content/ARL-1.0.txt), a source-available license with entity-level conditions. It has no OSI approval. Its custom reference is `LicenseRef-AlephN-ARL-1.0`. |
 
-Use the [versioned SPDX data](https://github.com/spdx/license-list-data/tree/v3.29.0) to check identifiers and text, and the [OSI directory](https://opensource.org/licenses) to verify an approval record. The two lists differ in dates and granularity. An SPDX identifier alone establishes no approval. The six editorial additions for publications and data appear even though their SPDX records lack an OSI flag. The guide covers the OSI snapshot plus the stated additions. The wider SPDX list also includes other licenses outside this scope.
+Use the [versioned SPDX data](https://github.com/spdx/license-list-data/tree/v3.29.0) to check identifiers and text, and the [OSI directory](https://opensource.org/licenses) to verify an approval record. The two lists differ in dates and granularity. An SPDX identifier alone establishes no approval. The six publication and data choices and two service-related choices are separate from the OSI count. The guide covers the OSI snapshot plus the stated additions. The wider SPDX list also includes other licenses outside this scope.
 
 ## Matching rules
 
 1. Retain each OSI entry with its own record URL. Normalize `NOKIA` to `Nokia`. Where the OSI feed lacks an SPDX identifier, use local keys `LicenseRef-LANL-BSD-3`, `LicenseRef-CVW` and `LicenseRef-JabberPL`. These are catalog labels. For eCos and wxWindows the guide keeps historical identifiers to help locate existing notices. Check the modern SPDX expression and applicable exception before writing a new notice.
 2. Index each GNU base version under its explicit `-only` choice to avoid an extra row for the deprecated bare version. A bare version in an existing project does not by itself settle permission to upgrade. Read the project's grant. With an explicit `-or-later` grant, recipients may choose a later version published by the FSF. The comparison summarizes the named starting version.
 3. Start with the 141 SPDX records where `isOsiApproved` is true and `isDeprecatedLicenseId` is false. Remove the 118 matches already represented in OSI after normalization. The 23 remaining choices include the six later-version options for GPL 2 and 3, LGPL 2, 2.1 and 3, and AGPL 3. GPL 1 remains available under the superseded OSI record. This snapshot has no positive SPDX OSI flag for its later-version option.
-4. Add the six content and data choices and ARL. Verify that every identifier and every linked source is unique. Update the tree only after considering whether a new choice is suitable for a new project.
+4. Add six content and data choices, two source-available options for production or services, and ARL. Verify that every identifier and every linked source is unique. Update the tree only after considering whether a new choice is suitable for a new project.
 
 ## Reading the fields
 
