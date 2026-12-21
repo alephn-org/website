@@ -1,0 +1,42 @@
+<div class="wrap decision">
+<div class="tree-head">
+<h1>Choose a license</h1>
+<nav class="view-switch" aria-label="License views"><a href="#tree" data-view="tree" aria-current="page">License tree</a><a href="#catalog" data-view="catalog">Directory</a><a href="#compare" data-view="compare">Compare<span id="nChosen" hidden></span></a></nav>
+</div>
+<section id="tree" aria-label="License selection tree">
+  __TREE__
+  <div class="flow-instructions"><span>Follow Yes or No. Select a license for an example, or use <b>+</b> to compare.</span><a class="directory-link" href="#catalog" data-view="catalog">Search all __TOTAL__ options →</a></div>
+  <div class="examples"><strong>Quick comparisons</strong>
+  <button type="button" data-list="MIT,Apache-2.0,ARL-1.0">MIT / Apache / ARL</button>
+  <button type="button" data-list="MIT,Apache-2.0,BSD-3-Clause">MIT / Apache / BSD</button>
+  <button type="button" data-list="MPL-2.0,LGPL-3.0-only,GPL-3.0-only,AGPL-3.0-only">MPL / LGPL / GPL / AGPL</button>
+  <button type="button" data-list="GPL-3.0-only,GPL-3.0-or-later">GPL only / or later</button></div>
+  <div id="basket" hidden><div id="treePicks"></div><button type="button" id="treeCompare" class="btn primary" data-view="compare">Compare</button></div>
+</section>
+<dialog id="licenseDetail" aria-labelledby="detailTitle">
+  <div class="detail-head"><div><h2 id="detailTitle"></h2><p id="detailName"></p></div><button type="button" id="closeDetail" aria-label="Close details">×</button></div>
+  <div id="detailBody"></div><div class="detail-foot" id="detailActions"></div>
+</dialog>
+<section id="compare" class="comparison" hidden>
+<div class="bar"><h2>Side by side</h2><div class="tools"><button id="copyCompare">Copy link</button><button id="downloadCompare">Save CSV</button><button id="clearCompare">Clear</button></div></div>
+<div id="compareTools"><button type="button" class="btn" data-view="tree">+ Add from tree</button><button type="button" class="textlink" data-view="catalog">Browse directory</button></div><p id="compareNote">Choose a comparison below, or add licenses from the tree.</p>
+<div id="suggestions"></div><div id="matrix" tabindex="0" role="region" aria-label="Comparison table"></div>
+</section>
+<section id="catalog" hidden>
+<div class="bar"><h2>License directory</h2><button id="resetFilters">Clear filters</button></div>
+<div class="catalogFilters">
+<label>Find a license<input type="search" id="qLicense" placeholder="Name, ID or keyword" autocomplete="off"></label>
+<label>Family<select id="lfamily"><option value="">All families</option></select></label>
+<label>Source<select id="lorigin"><option value="">All sources</option></select></label>
+<label>Status<select id="lstatus"><option value="">All entries</option></select></label>
+</div>
+<div class="shortlist"><span id="nMatch" role="status"></span><div id="picked"></div><a class="btn primary" href="#compare" id="goCompare" data-view="compare">Compare</a></div>
+<div id="entries"></div><div id="pages"></div>
+</section>
+<details id="sources"><summary>Sources and counting rules</summary>
+<div><p>As of 21 December 2026, this directory includes all __OSI__ records in the <a href="https://opensource.org/api/license">OSI directory snapshot</a>, including historical and project-specific terms. The charts suggest starting points for new projects. Other licenses may meet the same needs. The directory includes historical versions and additional options. For an existing project, follow its actual license notice. Check the <a href="https://opensource.org/licenses">OSI record</a> if approval is a requirement.</p>
+<p><a href="https://github.com/spdx/license-list-data/tree/v3.29.0">SPDX 3.29.0</a> contributes 17 more versions or variants and six GNU later-version choices. A project can grant a specific version only, or expressly allow recipients to choose a later version. Read the project notice before making that choice.</p>
+<p>Six additional instruments cover publications and data. <a href="/licenses/arl-1.0">ARL 1.0</a> is a source-available license with eligibility conditions. It has no OSI approval. A custom LicenseRef identifies local terms. An SPDX identifier alone does not establish approval.</p>
+<p>The __TOTAL__ entries count choices, including variants of the same text. Families and statuses are editorial guides. These summaries cannot resolve compatibility or replace a legal review of the complete terms.</p>
+<div class="actions"><a class="textlink" href="/assets/catalog.json" download>Download all entries</a><a class="textlink" href="/licenses/choose/CATALOG.md" download>Matching rules and checksums</a></div></div>
+</details></div>

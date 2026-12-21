@@ -1,0 +1,103 @@
+"""Self-contained route, fragment and release integrity checks. From the project root."""
+from pathlib import Path
+import re,json
+from hashlib import sha256
+from urllib.parse import urljoin,urlsplit
+from html.parser import HTMLParser
+from xml.etree import ElementTree as ET
+out=Path('dist')
+text=Path('content/ARL-1.0.txt').read_text()
+root='/licenses/arl-1.0'
+refs=[]
+docs={}
+class Parser(HTMLParser):
+ def __init__(self,url):
+    super().__init__()
+    self.ids=set();self.body=[];self.url=url
+    self.intext=False;self.h1=0
+ def handle_starttag(self,tag,attrs):
+    att=dict(attrs)
+    if 'id' in att:
+        assert att['id'] not in self.ids,(self.url,att['id'])
+        self.ids.add(att['id'])
+    if tag=='h1':self.h1+=1
+    if tag=='article' and att.get('id')=='legal':self.intext=True
+    for k,v in attrs:
+        if k in ('href','src') and v:
+            if v.startswith(('https://','data:','mailto:')):continue
+            refs.append((self.url,v))
+    if tag in ['br','h2','p','pre','section'] and self.intext:self.body.append(' ')
+    if tag=='img':assert 'alt' in att
+ def handle_endtag(self,tag):
+    if tag=='article':self.intext=False
+ def handle_data(self,s):
+    if self.intext:self.body.append(s)
+for p in sorted(out.rglob('*.html')):
+ url='/'+p.relative_to(out).as_posix().removesuffix('index.html')
+ if url==root+'.html':url=root
+ html=p.read_text()
+ assert '<html lang="en"' in html and '<title>' in html
+ assert not re.search('working reconstruction|draft 0\\.3|for final release only|not a final license',html,re.I),url
+ doc=Parser(url);doc.feed(html);doc.close();docs[url]=doc
+ assert doc.h1==1,url
+ assert 'https://alephn.org'+(root if url==root+'/' else url) in html
+for key in [root,root+'/']:
+ doc=docs[key]
+ actual=''.join(doc.body).split()
+ assert text.split()==actual,(key,len(actual),len(text.split()))
+ assert all('section-5-'+k in doc.ids for k in 'abcdefg')
+ assert all('section-'+str(k) in doc.ids for k in range(1,14))
+assert (out/'licenses/arl-1.0/index.html').read_bytes()==(out/'licenses/arl-1.0.html').read_bytes()
+for obj in json.loads((out/'assets/index.json').read_text()):refs.append(('/search/',obj['url']))
+for page,target in refs:
+ u=urlsplit(urljoin(page,target))
+ assert u.path in docs or (out/u.path[1:]).is_file(),(page,target)
+ if u.fragment:assert u.path in docs and u.fragment in docs[u.path].ids,(page,target)
+for u in re.findall(r'url\(([^)]*)\)', ''.join(p.read_text() for p in (out/'assets').glob('*.css'))):
+ if 'data:' not in u: assert (out/'assets'/u).is_file()
+siteurls=[urlsplit(el.text).path for el in ET.parse(out/'sitemap.xml').getroot().iter() if el.tag.endswith('loc')]
+assert len(siteurls)==19 and set(siteurls)==set(docs)-{'/404.html',root+'/'}
+assets=out/'licenses/arl-1.0'
+assert (assets/'legalcode.txt').read_bytes()==Path('content/ARL-1.0.txt').read_bytes()
+for l in (assets/'SHA256SUMS').read_text().splitlines():
+ digest,filename=l.split()
+ assert digest==sha256((assets/filename).read_bytes()).hexdigest()
+assert (assets/'legalcode.pdf').read_bytes()==Path('content/ARL-1.0.pdf').read_bytes()
+assert text.count('OR LICENSE MAINTAINER')==1
+assert not list(out.rglob('responsive.html'))
+from collections import Counter
+from zipfile import ZipFile
+
+catalog=json.loads((out/'assets/catalog.json').read_text())
+assert len({entry['id'] for entry in catalog})==len(catalog)==156
+assert Counter(entry['origin'] for entry in catalog)==dict(OSI=126, SPDX=23, Other=6, AlephN=1)
+assert len({entry['url'] for entry in catalog})==len(catalog)
+for entry in catalog:
+    assert all(entry[key].strip() for key in ('name','family','status','url','commercial','source','network','patent','distribution'))
+    assert entry['url'].startswith(('https://','/licenses/arl-1.0'))
+assert [item['id'] for item in catalog if item['origin']=='AlephN']==['ARL-1.0']
+editions=['ARL-1.0.txt','ARL-1.0.md','ARL-1.0.pdf']
+for name in editions:
+    assert (assets/('legalcode.'+name.split('.')[-1])).read_bytes()==Path('content',name).read_bytes()
+for line in (out/'SCRIPT-SHA256SUMS').read_text().splitlines():
+    digest,filename=line.split()
+    script=(out/filename).read_bytes()
+    assert sha256(script).hexdigest()==digest
+    if filename=='arl.ps1':
+        from base64 import b64decode
+        encoded=re.search(rb"FromBase64String\('([A-Za-z0-9+/=]+)'\)",script)
+        assert encoded and b64decode(encoded[1],validate=True)==text.encode()
+        assert script.isascii()
+    else:
+        assert script.replace(b'\r\n',b'\n').count(text.encode())==1
+    assert sha256(text.encode()).hexdigest().encode() in script
+assert (out/'guide/HOW-TO-APPLY.md').read_bytes()==Path('content/HOW-TO-APPLY.md').read_bytes()
+for repo,names in [('licenses',editions+['HOW-TO-APPLY.md','arl.sh','arl.bat','arl.ps1','SCRIPT-SHA256SUMS']),('rfcs',['RFC-0001.md','TEMPLATE.md'])]:
+    sibling=Path('..',repo)
+    if sibling.is_dir() and (sibling/names[0]).exists():
+        for name in names:
+            assert (sibling/name).read_bytes()==Path('content',name).read_bytes(),name
+with ZipFile(out/'research/pairs/alephn-pairs.zip') as z:
+    assert z.read('pairs/LICENSE')==Path('content/ARL-1.0.txt').read_bytes()
+    assert z.read('pairs/synthetic.csv').splitlines()[0]==(out/'research/evaluation/observations.csv').read_bytes().splitlines()[0]
+print(f'PASS: {len(siteurls)} pages + 404, {len(refs)} local references, {len(catalog)} entries, section anchors, HTML, TXT, Markdown, PDF and Pairs archive.')

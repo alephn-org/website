@@ -1,0 +1,13 @@
+<p>Copy one command and run it from the project root. The script runs in memory. <code>new</code> creates a plain-text <code>LICENSE</code>. <code>replace</code> keeps the existing filename and saves a backup before changing its contents.</p>
+<div class="install">
+<div class="os-picker" role="group" aria-label="Operating system"><button type="button" aria-pressed="true" data-os="unix">macOS / Linux</button><button type="button" aria-pressed="false" data-os="windows">Windows PowerShell</button></div>
+<div class="mode-picker" role="group" aria-label="Action"><button type="button" aria-pressed="true" data-action="new">New license</button><button type="button" aria-pressed="false" data-action="replace">Replace existing</button></div>
+<div class="cmd-text"><pre id="arlCommand">curl -fsSL https://alephn.org/arl.sh | sh -s -- new</pre><button type="button" class="js" data-copy="#arlCommand">Copy</button></div>
+<p id="mode-help" aria-live="polite">Creates LICENSE only if the project has no existing license.</p>
+</div>
+<p><strong>Before you change terms</strong></p>
+<p>Confirm that you control the rights and have the required contributor permissions. ARL is source-available and has no OSI approval. Earlier grants remain in effect. Keep required third-party notices, including any stored in the old license.</p>
+<details class="more-apply"><summary>Files, backup and recovery</summary>
+<p>Both scripts contain the full English text and verify it before writing. They recognize a single LICENSE, LICENCE or COPYING file, with or without a .txt or .md suffix, regardless of case. Links, multiple licenses and unusual license paths require manual review.</p>
+<p>For replacement, check the path and type <code>REPLACE</code> at the prompt. Any other answer cancels. An identical file stays in place. To undo a change, copy the printed <code>.arl-backup-…</code> file back to its original name. Keep this backup out of your commit and release.</p>
+<p>Review README notices, file headers and package metadata yourself. The script only changes the license file. On Windows, run the command in PowerShell. The shell version needs <code>shasum</code> or <code>sha256sum</code>.</p></details>

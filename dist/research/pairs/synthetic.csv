@@ -1,0 +1,16 @@
+run_id,utc_time,condition,plan,advertised_model,reported_model,region,task_id,prompt_set_version,settings,tool_access,trial,criterion,score,latency_ms,error_code,public_evidence_ref,notes
+syn-1-A,2026-01-10T10:01:10Z,A,tier-A,model-x,model-x,test,synthetic-1,synthetic-v1,temperature=0,off,1,exact_match,1,150,,,Synthetic example
+syn-1-B,2026-01-10T10:01:30Z,B,tier-B,model-x,model-x,test,synthetic-1,synthetic-v1,temperature=0,off,1,exact_match,1,150,,,Synthetic example
+syn-2-A,2026-01-10T10:02:30Z,A,tier-A,model-x,model-x,test,synthetic-2,synthetic-v1,temperature=0,off,1,exact_match,1,150,,,Synthetic example
+syn-2-B,2026-01-10T10:02:10Z,B,tier-B,model-x,model-x,test,synthetic-2,synthetic-v1,temperature=0,off,1,exact_match,0,150,,,Synthetic example
+syn-3-A,2026-01-10T10:03:10Z,A,tier-A,model-x,model-x,test,synthetic-3,synthetic-v1,temperature=0,off,1,exact_match,0,150,,,Synthetic example
+syn-3-B,2026-01-10T10:03:30Z,B,tier-B,model-x,model-x,test,synthetic-3,synthetic-v1,temperature=0,off,1,exact_match,1,150,,,Synthetic example
+syn-4-A,2026-01-10T10:04:30Z,A,tier-A,model-x,model-x,test,synthetic-4,synthetic-v1,temperature=0,off,1,exact_match,0,150,,,Synthetic example
+syn-4-B,2026-01-10T10:04:10Z,B,tier-B,model-x,model-x,test,synthetic-4,synthetic-v1,temperature=0,off,1,exact_match,0,150,,,Synthetic example
+syn-5-A,2026-01-10T10:05:10Z,A,tier-A,model-x,model-x,test,synthetic-5,synthetic-v1,temperature=0,off,1,exact_match,0,150,,,Synthetic example
+syn-5-B,2026-01-10T10:05:30Z,B,tier-B,model-x,model-x,test,synthetic-5,synthetic-v1,temperature=0,off,1,exact_match,1,150,,,Synthetic example
+syn-6-A,2026-01-10T10:06:30Z,A,tier-A,model-x,,test,synthetic-6,synthetic-v1,temperature=0,off,1,exact_match,,,timeout,,Synthetic example
+syn-6-B,2026-01-10T10:06:10Z,B,tier-B,model-x,model-x,test,synthetic-6,synthetic-v1,temperature=0,off,1,exact_match,1,150,,,Synthetic example
+syn-7-A,2026-01-10T10:07:10Z,A,tier-A,model-x,model-x,test,synthetic-7,synthetic-v1,temperature=0,off,1,exact_match,1,150,,,Synthetic example
+syn-8-A,2026-01-10T10:08:30Z,A,tier-A,model-x,model-x,test,synthetic-8,synthetic-v1,temperature=0,off,1,exact_match,,150,,,Synthetic example
+syn-8-B,2026-01-10T10:08:10Z,B,tier-B,model-x,model-x,test,synthetic-8,synthetic-v1,temperature=0,off,1,exact_match,0,150,,,Synthetic example

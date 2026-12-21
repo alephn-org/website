@@ -1,0 +1,1 @@
+run_id,utc_time,condition,plan,advertised_model,reported_model,region,task_id,prompt_set_version,settings,tool_access,trial,criterion,score,latency_ms,error_code,public_evidence_ref,notes

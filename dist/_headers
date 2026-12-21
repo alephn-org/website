@@ -1,0 +1,18 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'
+/arl.sh
+  Content-Type: text/plain; charset=utf-8
+/arl.ps1
+  Content-Type: text/plain; charset=utf-8
+/arl.bat
+  Content-Type: application/octet-stream
+  Content-Disposition: attachment; filename="arl.bat"
+/SCRIPT-SHA256SUMS
+  Content-Type: text/plain; charset=utf-8
+/licenses/arl-1.0/SHA256SUMS
+  Content-Type: text/plain; charset=utf-8
+/licenses/arl-1.0/legalcode.txt
+  Content-Type: text/plain; charset=utf-8

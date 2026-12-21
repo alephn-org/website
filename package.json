@@ -1,0 +1,10 @@
+{
+  "name": "alephn-web",
+  "private": true,
+  "scripts": {
+    "build": "python3 build.py",
+    "check": "python3 scripts/check.py && node --check assets/site.js && node --check assets/apply.js && node --check assets/choose.js && node --check dist/assets/catalog.js && node --check assets/oscillator.js && python3 -B -m unittest discover -s tools/pairs",
+    "deploy": "npm run build && npm run check && npx wrangler@4 deploy",
+    "pages": "npm run build && npm run check && npx wrangler@4 pages deploy dist --project-name=alephn"
+  }
+}

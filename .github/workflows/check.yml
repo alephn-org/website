@@ -1,0 +1,23 @@
+name: Validate publication
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  publication:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 build.py
+      - run: python3 scripts/check.py
+      - run: node --check assets/site.js
+      - run: node --check assets/apply.js
+      - run: node --check assets/choose.js
+      - run: node --check dist/assets/catalog.js
+      - run: node --check assets/oscillator.js
+      - run: python3 -B -m unittest discover -s tools/pairs
+      - run: git diff --exit-code -- dist && test -z "$(git ls-files --others --exclude-standard dist)"

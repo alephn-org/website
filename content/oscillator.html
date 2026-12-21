@@ -1,0 +1,67 @@
+<div class="wrap intro osc-intro">
+  <a class="label" href="/research/">Research &nbsp; / &nbsp; Numerical methods</a>
+  <h1>Energy in a simulated spring</h1>
+  <p>A frictionless spring keeps the same energy forever. Change the size of a time step and see how closely two numerical methods keep that promise.</p>
+</div>
+<noscript><p class="wrap">Enable JavaScript to run the experiment. The equations and procedure are below.</p></noscript>
+<section class="wrap osc" id="osc-lab" aria-label="Oscillator experiment" hidden>
+  <div class="osc-settings">
+    <div>
+      <div class="osc-line">
+        <label for="osc-resolution">Steps per period</label>
+        <output for="osc-resolution" id="osc-count">24</output>
+      </div>
+      <input type="range" id="osc-resolution" min="12" max="120" value="24" step="1">
+      <div class="osc-line osc-small"><span>12 · coarser</span><span>120 · finer</span></div>
+    </div>
+    <div class="osc-meta">
+      <span class="osc-small">Time step, h</span>
+      <strong id="osc-step"></strong>
+      <span id="osc-total" class="osc-small"></span>
+    </div>
+    <div class="osc-commands">
+      <button type="button" class="btn primary" id="osc-csv">Download CSV</button>
+      <button type="button" id="osc-reset">Reset</button>
+    </div>
+  </div>
+  <figure>
+    <div class="osc-line osc-chart-head">
+      <h2>Energy error</h2>
+      <label class="osc-toggle"><input type="checkbox" id="osc-detail"> Isolate Verlet</label>
+    </div>
+    <svg id="osc-plot" role="img" aria-label="Relative energy error over six periods"></svg>
+    <figcaption>
+      <div class="osc-legend">
+        <span class="osc-euler">Symplectic Euler</span>
+        <span class="osc-verlet">Velocity Verlet</span>
+        <span class="osc-exact">Exact solution</span>
+      </div>
+      <p id="osc-summary" aria-live="polite"></p>
+    </figcaption>
+  </figure>
+</section>
+<div class="wrap osc-notes">
+  <section>
+    <h2>Read the curves</h2>
+    <p>Above zero, the simulated spring has gained energy. Below zero, it has lost energy. Both methods oscillate around or near the reference over this run. A small error at the last step can hide a much larger one along the way.</p>
+    <p>Try 24 steps per period, then 48. Compare the largest absolute error for each method. Halving the time step roughly halves Euler’s peak error and reduces Verlet’s by a factor of four. The vertical scale adjusts to the visible curves.</p>
+  </section>
+  <section>
+    <h2>Repeat the experiment</h2>
+    <p>Set the mass, spring constant and initial displacement to one. Start at rest. In these units, acceleration is −x and one period is 2π. The exact solution is x = cos(t), v = −sin(t). Energy E = (x² + v²) / 2 stays at 0.5.</p>
+    <p>Divide 2π by the chosen step count to obtain h. Run six periods at that fixed step. Each CSV row records the step, time and all three states. Relative error is 100 × (E / 0.5 − 1) percent.</p>
+    <details>
+      <summary>Update equations and limits</summary>
+      <p>Apply each assignment in order, using the latest value of each variable.</p>
+      <h3>Symplectic Euler</h3>
+      <pre>v ← v − h x
+x ← x + h v</pre>
+      <h3>Velocity Verlet</h3>
+      <pre>v ← v − h x / 2
+x ← x + h v
+v ← v − h x / 2</pre>
+      <p>The graph joins sampled values with straight lines. The reference energy uses the analytical constant. Numerical states use double precision. All available settings lie within the stability range 0 &lt; h &lt; 2 for this oscillator.</p>
+      <p>Energy can remain bounded while the timing of the oscillation drifts. Compare the exported positions with the exact trajectory to investigate phase error. These results apply to this linear spring and the specified initial state.</p>
+    </details>
+  </section>
+</div>
