@@ -4,7 +4,6 @@ English, static and self-contained. The deployable tree is **dist/**. The intend
 
 ## Explore the site
 
-- [Research and tools](dist/research/index.html) brings together a [spring simulation](content/oscillator.html), a protocol for recording observations and [AlephN Pairs](tools/pairs/README.md), a small Python tool for matched trials.
 - [Choose a license](license_tree.py) offers three Yes/No charts for Software, Design and Data. Software opens first. MIT, Apache 2.0 and ARL share the closed-source branch. Click any answer to trace the path or select a license for an example. The searchable directory and comparisons keep their individual classifications and approval status. [Catalog notes](CATALOG.md) describe the OSI and SPDX snapshots, additional choices and counting rules.
 - [ARL 1.0](content/ARL-1.0.txt) has a separate [adoption guide](content/HOW-TO-APPLY.md). The [design record](content/RFC-0001.md) explains the seven principles and unresolved questions.
 - [RFC Discussions](https://github.com/alephn-org/rfcs/discussions) is the public review forum. Changes to license terms belong in a new version in the [licenses repository](https://github.com/alephn-org/licenses).
@@ -75,4 +74,5 @@ The website includes copies so it builds without network access. With the three 
 - content/ARL-1.0.txt is the release text. Only change rights through an explicitly versioned release. This package makes no claim of outside legal validation, OSI approval or an official SPDX-list entry.
 - The typeset PDF is checked in. The symbol uses outlines of the Noto Serif mathematical aleph and Noto Sans Italic lowercase n. The wordmark adds Cormorant Garamond Bold. The PDF font and its OFL notice are in scripts/print-font. To reproduce that edition, install ReportLab and Poppler. Run `python3 scripts/print_edition.py`, `python3 scripts/check_print.py`, rebuild and review each page. Revisit the section grouping in the script before using it for a new edition.
 - Index entries are regenerated from the source. All ARL sections are addressable. The legacy mark and logo asset URLs still resolve.
+- Previously published examples under **/research/** remain accessible by their original URLs. They are excluded from navigation, search results and the sitemap.
 - The [Pairs tool](tools/pairs/README.md) explicitly adopts ARL 1.0 for its own directory. Other website materials and third-party fonts retain their own terms.

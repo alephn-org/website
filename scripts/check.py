@@ -56,7 +56,11 @@ for page,target in refs:
 for u in re.findall(r'url\(([^)]*)\)', ''.join(p.read_text() for p in (out/'assets').glob('*.css'))):
  if 'data:' not in u: assert (out/'assets'/u).is_file()
 siteurls=[urlsplit(el.text).path for el in ET.parse(out/'sitemap.xml').getroot().iter() if el.tag.endswith('loc')]
-assert len(siteurls)==19 and set(siteurls)==set(docs)-{'/404.html',root+'/'}
+archived={url for url in docs if url.startswith('/research/')}
+assert len(siteurls)==15 and set(siteurls)==set(docs)-archived-{'/404.html',root+'/'}
+for page,target in refs:
+    if page not in archived:
+        assert not urlsplit(urljoin(page,target)).path.startswith('/research/'),(page,target)
 assets=out/'licenses/arl-1.0'
 assert (assets/'legalcode.txt').read_bytes()==Path('content/ARL-1.0.txt').read_bytes()
 for l in (assets/'SHA256SUMS').read_text().splitlines():
@@ -100,4 +104,4 @@ for repo,names in [('licenses',editions+['HOW-TO-APPLY.md','arl.sh','arl.bat','a
 with ZipFile(out/'research/pairs/alephn-pairs.zip') as z:
     assert z.read('pairs/LICENSE')==Path('content/ARL-1.0.txt').read_bytes()
     assert z.read('pairs/synthetic.csv').splitlines()[0]==(out/'research/evaluation/observations.csv').read_bytes().splitlines()[0]
-print(f'PASS: {len(siteurls)} pages + 404, {len(refs)} local references, {len(catalog)} entries, section anchors, HTML, TXT, Markdown, PDF and Pairs archive.')
+print(f'PASS: {len(siteurls)} pages + {len(archived)} archived + 404, {len(refs)} local references, {len(catalog)} entries, section anchors, HTML, TXT, Markdown, PDF and Pairs archive.')
