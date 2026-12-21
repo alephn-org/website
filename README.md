@@ -1,11 +1,11 @@
 # AlephN website
 
-English, static and self-contained. The deployable tree is **dist/**. The production canonical origin is **https://alephn.org**. A preview or source archive does not connect the domain.
+English, static and self-contained. The deployable tree is **dist/**. The intended production origin is **https://alephn.org**. To view the site before deployment, follow [Local build and verification](#local-build-and-verification).
 
 ## Explore the site
 
-- [Research and tools](https://alephn.org/research/) brings together a [spring simulation](content/oscillator.html), a protocol for recording observations and [AlephN Pairs](tools/pairs/README.md), a small Python tool for matched trials.
-- [Choose a license](https://alephn.org/licenses/choose/) offers three Yes/No charts for Software, Design and Data. Software opens first. MIT, Apache 2.0 and ARL share the closed-source branch. Click any answer to trace the path or select a license for an example. The searchable directory and comparisons keep their individual classifications and approval status. [Catalog notes](CATALOG.md) describe the OSI and SPDX snapshots, additional choices and counting rules.
+- [Research and tools](dist/research/index.html) brings together a [spring simulation](content/oscillator.html), a protocol for recording observations and [AlephN Pairs](tools/pairs/README.md), a small Python tool for matched trials.
+- [Choose a license](license_tree.py) offers three Yes/No charts for Software, Design and Data. Software opens first. MIT, Apache 2.0 and ARL share the closed-source branch. Click any answer to trace the path or select a license for an example. The searchable directory and comparisons keep their individual classifications and approval status. [Catalog notes](CATALOG.md) describe the OSI and SPDX snapshots, additional choices and counting rules.
 - [ARL 1.0](content/ARL-1.0.txt) has a separate [adoption guide](content/HOW-TO-APPLY.md). The [design record](content/RFC-0001.md) explains the seven principles and unresolved questions.
 - [RFC Discussions](https://github.com/alephn-org/rfcs/discussions) is the public review forum. Changes to license terms belong in a new version in the [licenses repository](https://github.com/alephn-org/licenses).
 
@@ -62,7 +62,7 @@ For **Pages Git integration** select no framework preset and use dist as output.
 
 ## Applying the license
 
-The [adoption guide](content/HOW-TO-APPLY.md) provides a single curl command per platform. Both the preview and the live site show the production URLs. Serve `/arl.sh` for macOS and Linux and `/arl.ps1` for Windows PowerShell. The optional `/arl.bat` remains available for existing users. Rebuild the scripts in the licenses repository and copy all three scripts and `SCRIPT-SHA256SUMS` into `content/` before running the site build.
+The [adoption guide](content/HOW-TO-APPLY.md) provides a single curl command per platform. The Markdown guide pins a published revision of the scripts on GitHub. The web interface uses the production domain. Verify both script checksums on the preview host and again on the live domain. Serve `/arl.sh` for macOS and Linux and `/arl.ps1` for Windows PowerShell. The optional `/arl.bat` remains available for existing users. Rebuild the scripts in the licenses repository and copy all three scripts and `SCRIPT-SHA256SUMS` into `content/` before running the site build.
 
 ## Keeping the repositories in sync
 

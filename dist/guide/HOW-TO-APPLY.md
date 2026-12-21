@@ -8,18 +8,18 @@ Identify the copyright holders and the rights they can grant. Check contributor 
 
 ## Apply from the project root
 
-Run one command from the project root. Choose the line for your operating system. The script runs in memory and verifies the English license before writing it.
+Run one command from the project root. Each command points to a fixed revision of the [scripts](https://github.com/alephn-org/licenses/tree/413c31af084630c3ba505c293b8f0f9e5edb7282). Review that revision before running it. The script checks the embedded English license before writing it.
 
 **macOS or Linux**
 
 ~~~sh
-curl -fsSL https://alephn.org/arl.sh | sh -s -- new
+curl -fsSL https://raw.githubusercontent.com/alephn-org/licenses/413c31af084630c3ba505c293b8f0f9e5edb7282/arl.sh | sh -s -- new
 ~~~
 
 **Windows PowerShell**
 
 ~~~powershell
-& ([scriptblock]::Create((curl.exe -fsSL https://alephn.org/arl.ps1 | Out-String))) new
+& ([scriptblock]::Create((curl.exe -fsSL https://raw.githubusercontent.com/alephn-org/licenses/413c31af084630c3ba505c293b8f0f9e5edb7282/arl.ps1 | Out-String))) new
 ~~~
 
 To replace an existing license, change the final `new` to `replace`. Confirm that you have the right to change the terms and preserve third-party notices. On Unix the script needs `sha256sum` or `shasum`.
@@ -40,7 +40,7 @@ Copyright (c) [yyyy] [name]
 
 [Specify the covered material and the first applicable release] is licensed
 under the [AlephN Reciprocal License, Version 1.0 (ARL-1.0)](LICENSE).
-The complete text is also available at https://alephn.org/licenses/arl-1.0/.
+The complete text is also available at https://github.com/alephn-org/licenses/releases/tag/v1.0.0.
 [List any exclusions and where their separate terms can be found.]
 
 SPDX-License-Identifier: LicenseRef-AlephN-ARL-1.0

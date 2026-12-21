@@ -32,11 +32,12 @@ header{border-bottom:none}
 .work-meta{padding:2rem 0}
 .work-meta h2,.colophon h2{font:400 clamp(1.95rem,2.8vw,2.65rem)/1.16 var(--display);letter-spacing:-.045em}
 .work-meta .line-link{margin-top:1.15rem;font-size:.96rem}
-.work-index a{display:grid;grid-template-columns:22% 1fr 1rem;gap:1.2rem;align-items:baseline;padding:1.95rem 0 2rem;border-bottom:1px solid var(--line)}
+.work-index a{display:grid;grid-template-columns:22% minmax(0,1fr) 1rem;gap:1.2rem;align-items:baseline;padding:1.95rem 0 2rem;border-bottom:1px solid var(--line)}
 .work-index a:hover{text-decoration:none}
 .work-index a:hover strong{color:var(--blue);text-decoration:underline;text-decoration-thickness:1px}
 .work-index a:hover i{color:var(--blue)}
 .work-index small,.work-index i{color:#3f5270}
+.work-index a:focus-visible strong{color:var(--blue)}
 .work-index small{font-size:.94rem}
 .work-index span{font-size:1rem;color:var(--muted);line-height:1.5}
 .work-index strong{display:block;font:400 clamp(1.55rem,2.1vw,2rem)/1.2 var(--display);color:var(--ink);letter-spacing:-.032em;margin-bottom:.44rem}
