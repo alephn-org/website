@@ -124,8 +124,11 @@ for name in editions:
     assert (assets/('legalcode.'+name.split('.')[-1])).read_bytes()==Path('content',name).read_bytes()
 repository_md=Path('content/templates/LICENSE.md').read_bytes()
 assert (assets/'LICENSE.md').read_bytes()==(out/'guide/templates/LICENSE.md').read_bytes()==repository_md
+# The site preserves the original v1.0.0 Markdown for existing release checksums.
+# The license repository's main branch displays the project edition.
+assert sha256((assets/'legalcode.md').read_bytes()).hexdigest()=='06c461b4ef8b36fee4cdcadd8f3d3af06dcc5edd33870768486dcdd06b1bc2c5'
 if Path('../licenses/templates/LICENSE.md').exists():
-    assert Path('../licenses/templates/LICENSE.md').read_bytes()==repository_md
+    assert Path('../licenses/templates/LICENSE.md').read_bytes()==Path('../licenses/ARL-1.0.md').read_bytes()==repository_md
 for line in (out/'SCRIPT-SHA256SUMS').read_text().splitlines():
     digest,filename=line.split()
     script=(out/filename).read_bytes()
@@ -141,7 +144,7 @@ for line in (out/'SCRIPT-SHA256SUMS').read_text().splitlines():
     assert sha256(repository_md).hexdigest().encode() in script
     assert sha256(text.encode()).hexdigest().encode() in script
 assert (out/'guide/HOW-TO-APPLY.md').read_bytes()==Path('content/HOW-TO-APPLY.md').read_bytes()
-for repo,names in [('licenses',editions+['HOW-TO-APPLY.md','arl.sh','arl.bat','arl.ps1','SCRIPT-SHA256SUMS']),('rfcs',['RFC-0001.md','TEMPLATE.md'])]:
+for repo,names in [('licenses',['ARL-1.0.txt','ARL-1.0.pdf','HOW-TO-APPLY.md','arl.sh','arl.bat','arl.ps1','SCRIPT-SHA256SUMS']),('rfcs',['RFC-0001.md','TEMPLATE.md'])]:
     sibling=Path('..',repo)
     if sibling.is_dir() and (sibling/names[0]).exists():
         for name in names:
