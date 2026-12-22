@@ -20,6 +20,7 @@ def write(url,data):
     else:path.write_text(data,encoding='utf-8')
 for n in ['txt','md','pdf']:write(arl+'/legalcode.'+n,Path('content/ARL-1.0.'+n).read_bytes())
 write(arl+'/SHA256SUMS', ''.join(sha256(Path('content/ARL-1.0.'+n).read_bytes()).hexdigest()+'  legalcode.'+n+'\n' for n in ['txt','md','pdf']))
+write(arl+'/LICENSE.md',Path('content/templates/LICENSE.md').read_bytes())
 write('/assets/mark.svg',Path('assets/alephn.svg').read_bytes())
 logo='<a class="brand" href="/" aria-label="AlephN home"><img src="/assets/logo.svg" alt="AlephN" width="470" height="118"></a>'
 nav=[('Licenses','/licenses/'),('Governance','/governance/'),('About','/about/')]
@@ -112,18 +113,15 @@ def render_essay_markdown(source):
     if active:html.append('</section>')
     return title,html
 
-def build_standalone_essay(source,body,title):
-    """Create the separately openable, self-contained English article."""
+def build_standalone_essay(body,title):
+    """Render the essay as a straightforward, self-contained reading page."""
     logo=Path('assets/logo.svg').read_bytes()
     logo_data='data:image/svg+xml;base64,'+base64.b64encode(logo).decode('ascii')
-    plain_source=re.sub(r'\[([^\]]+)\]\((https?://[^\s)]+)\)',r'\1',source.strip())
-    plain_source=re.sub(r'^#{1,2} ', '',plain_source,flags=re.M)
-    article_text=plain_source.split('\n',1)[1].lstrip()
-    markdown_text=source.rstrip()+'\n'
-    page_css='''*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#faf9f5;color:#191919;font:18px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}main{width:min(90%,760px);margin:0 auto;padding:34px 0 100px}.top{display:flex;justify-content:space-between;align-items:center;padding:0 0 22px;border-bottom:1px solid #b9bcb9}.top img{width:148px;height:auto}.top a,.essay a{color:#23476c;text-underline-offset:.2em}.label{margin:60px 0 12px;color:#485264;font:12px/1.6 ui-monospace,SFMono-Regular,monospace;letter-spacing:.08em;text-transform:uppercase}h1{font:400 clamp(42px,7vw,64px)/1.12 Georgia,"Times New Roman",serif;letter-spacing:-.045em;margin:0 0 20px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 44px}.actions button,.actions a{border:1px solid #afb6c6;border-radius:3px;padding:9px 12px;background:transparent;color:#191919;text-decoration:none;font:inherit;font-size:14px;font-weight:600;line-height:1.3;cursor:pointer}.actions button:hover,.actions a:hover{background:#ecf1ff}.essay{border-top:1px solid #d7d7d1;padding-top:30px}.essay p{margin:0 0 25px}.essay h2{font:400 32px/1.2 Georgia,"Times New Roman",serif;letter-spacing:-.035em;margin:62px 0 24px}.essay h2:after{content:"";display:block;width:46px;border-bottom:2px solid #23476c;margin-top:15px}.footer{margin-top:60px;padding-top:18px;border-top:1px solid #d7d7d1;color:#51565b;font-size:14px}.footer a{color:#23476c}.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:pre-wrap;border:0}@media(max-width:520px){main{padding-top:21px}.label{margin-top:42px}.actions{gap:7px}.actions button,.actions a{font-size:13px;padding:9px}.essay h2{font-size:28px}}'''
-    page_js='''document.addEventListener('click',async event=>{const button=event.target.closest('[data-copy]');if(!button)return;const value=document.getElementById(button.dataset.copy).textContent;try{await navigator.clipboard.writeText(value)}catch{const field=document.createElement('textarea');field.value=value;document.body.append(field);field.select();if(!document.execCommand('copy')){field.remove();return}field.remove()}button.setAttribute('data-copied','true');const label=button.textContent;button.textContent='Copied';setTimeout(()=>{button.textContent=label;button.removeAttribute('data-copied')},1800)});document.querySelector('[data-save]')?.addEventListener('click',()=>{const data=document.getElementById('article-markdown').textContent;const url=URL.createObjectURL(new Blob([data],{type:'text/markdown;charset=utf-8'}));const link=document.createElement('a');link.href=url;link.download='why-arl.md';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});'''
-    output=f'''<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="A reading essay on equal treatment, independent AI research and the principles behind ARL 1.0."><meta name="color-scheme" content="light"><link rel="canonical" href="{home}/public/why-arl"><meta property="og:title" content="{e(title)} | AlephN"><meta property="og:type" content="article"><meta property="og:url" content="{home}/public/why-arl"><meta property="og:description" content="{e(essay_description)}"><title>{e(title)} | AlephN</title><style>{page_css}</style></head><body><main><header class="top"><a href="https://alephn.org/" aria-label="AlephN home"><img src="{logo_data}" alt="AlephN"></a><a href="https://alephn.org/licenses/arl-1.0">ARL 1.0</a></header><div class="label">A public essay · AlephN</div><h1 id="article-title">{e(title)}</h1><div class="actions" aria-label="Article actions"><button type="button" data-copy="article-title">Copy title</button><button type="button" data-copy="article-text">Copy article</button><button type="button" data-copy="article-markdown">Copy Markdown</button><button type="button" data-save>Save .md</button></div><article class="essay">{''.join(body)}</article><pre class="sr" id="article-text">{e(article_text)}</pre><pre class="sr" id="article-markdown">{e(markdown_text)}</pre><footer class="footer"><a href="https://alephn.org/">AlephN</a> · <a href="https://alephn.org/licenses/arl-1.0">Read ARL 1.0</a> · <a href="https://github.com/alephn-org/rfcs/discussions">Join the discussion</a></footer></main><script>{page_js}</script></body></html>'''
-    return output,page_css,page_js
+    page_css="""*{box-sizing:border-box}body{margin:0;background:#faf9f5;color:#191919;font:18px/1.75 -apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;-webkit-font-smoothing:antialiased}main{width:min(90%,39rem);margin:0 auto;padding:34px 0 100px}.top{display:flex;justify-content:space-between;align-items:center;padding:0 0 22px;border-bottom:1px solid #b9bcb9}.top img{width:148px;height:auto}.top a,.essay a{color:#23476c;text-underline-offset:.2em}.label{margin:60px 0 12px;color:#485264;font:12px/1.6 ui-monospace,SFMono-Regular,monospace;letter-spacing:.08em;text-transform:uppercase}h1{font:400 clamp(42px,7vw,64px)/1.12 Georgia,\"Times New Roman\",serif;letter-spacing:-.045em;margin:0 0 34px}.essay{border-top:1px solid #d7d7d1;padding-top:30px}.essay p{margin:0 0 25px}.essay h2{font:400 32px/1.2 Georgia,\"Times New Roman\",serif;letter-spacing:-.035em;margin:62px 0 24px}.essay h2:after{content:\"\";display:block;width:46px;border-bottom:2px solid #23476c;margin-top:15px}.footer{margin-top:60px;padding-top:18px;border-top:1px solid #d7d7d1;color:#51565b;font-size:14px}.footer a{color:#23476c}@media(max-width:520px){main{padding-top:21px}.label{margin-top:42px}.essay h2{font-size:28px}}"""
+    output=f'''<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="A reading essay on equal treatment, independent AI research and the principles behind ARL 1.0."><meta name="color-scheme" content="light"><link rel="canonical" href="{home}/public/why-arl"><meta property="og:title" content="{e(title)} | AlephN"><meta property="og:type" content="article"><meta property="og:url" content="{home}/public/why-arl"><meta property="og:description" content="{e(essay_description)}"><title>{e(title)} | AlephN</title><style>{page_css}</style></head><body><main><header class="top"><a href="https://alephn.org/" aria-label="AlephN home"><img src="{logo_data}" alt="AlephN"></a><a href="https://alephn.org/licenses/arl-1.0">ARL 1.0</a></header><div class="label">A public essay · AlephN</div><h1>{e(title)}</h1><article class="essay">{''.join(body)}</article><footer class="footer"><a href="https://alephn.org/">AlephN</a> · <a href="https://alephn.org/licenses/arl-1.0">Read ARL 1.0</a> · <a href="https://github.com/alephn-org/rfcs/discussions">Join the discussion</a></footer></main></body></html>'''
+    return output,page_css
+
 def listing(items):
     return '<div class="listing">'+''.join(f'<a href="{u}"><span class="rowicon">{ic(icon)}</span><span><strong>{title}</strong><span>{blurb}</span></span><small>{kind}</small></a>' for icon,title,blurb,kind,u in items)+'</div>'
 catalog=json.loads(Path('assets/catalog.json').read_text())
@@ -148,11 +146,10 @@ page('/','AlephN','AlephN is an independent technology initiative. Compare licen
 essay_source=Path('content/why-arl.md').read_text(encoding='utf-8')
 essay_title,essay_body=render_essay_markdown(essay_source)
 essay_description='A reading essay on equal treatment, independent AI research and the principles behind the AlephN Reciprocal License 1.0.'
-essay_html,essay_css,essay_js=build_standalone_essay(essay_source,essay_body,essay_title)
+essay_html,essay_css=build_standalone_essay(essay_body,essay_title)
 essay_file=Path('public/why-arl.html')
 essay_file.parent.mkdir(parents=True,exist_ok=True)
 essay_file.write_text(essay_html,encoding='utf-8')
-Path('public/why-arl.md').write_text(essay_source.rstrip()+'\n',encoding='utf-8')
 write('/public/why-arl.html',essay_html)
 write('/public/why-arl.md',essay_source.rstrip()+'\n')
 urlset.append('/public/why-arl')
@@ -204,11 +201,11 @@ for i,(title,block) in enumerate(parts,1):
     rendered.append(outblock+'</section>')
 page(arl,'AlephN Reciprocal License 1.0','Full text of the AlephN Reciprocal License, version 1.0, with permanent section links, downloads and a project notice.',f'''
 <div class="wrap dochead"><a href="/licenses/" class="label">Licenses &nbsp; / &nbsp; ARL-1.0</a><h1>AlephN Reciprocal License</h1><div class="specs">Version 1.0 <span>English</span><span>Source-available</span></div>
-<div class="actions">{button('Download TXT',arl+'/legalcode.txt','primary','file',True)}{button('Markdown',arl+'/legalcode.md','',download=True)}{button('PDF · 5 pages',arl+'/legalcode.pdf','',download=True)}{copybtn('Copy full text','license')}{txtlink('Apply ARL','/guide/#apply')}</div></div>
+<div class="actions">{button('Download TXT',arl+'/legalcode.txt','primary','file',True)}{button('LICENSE.md',arl+'/LICENSE.md','',download=True)}{button('PDF · 5 pages',arl+'/legalcode.pdf','',download=True)}{copybtn('Copy full text','license')}{txtlink('Apply ARL','/guide/#apply')}</div></div>
 <div class="wrap docgrid"><aside><details class="toc" open><summary>Contents</summary><nav aria-label="License contents">{''.join(outline)}</nav></details></aside>
 <div class="textwrap"><article id="legal"><div class="edition"><b>AlephN Reciprocal License</b><br>Version 1.0<br><a href="https://alephn.org">https://alephn.org</a></div>{''.join(rendered)}</article>
 <div class="actions">{copybtn('Copy notice','#sample')}{txtlink('Personalize this notice','/guide/#notice')}</div>
-<div class="notes"><h3>File verification</h3><p>SHA-256 of the UTF-8 plain text</p><code>{digest}</code><p>{txtlink('Download checksums',arl+'/SHA256SUMS')}</p><p>For the rationale and interpretation questions, see <a href="/rfc/0001/">RFC 0001</a>. The <a href="https://github.com/alephn-org/licenses/releases/tag/v1.0.0">GitHub release</a> preserves this version.</p></div></div></div>''','License')
+<div class="notes"><h3>File verification</h3><p>SHA-256 of the UTF-8 plain text</p><code>{digest}</code><p>{txtlink('Release checksums',arl+'/SHA256SUMS')} · {txtlink('Original Markdown',arl+'/legalcode.md')}</p><p>For the rationale and interpretation questions, see <a href="/rfc/0001/">RFC 0001</a>. The <a href="https://github.com/alephn-org/licenses/releases/tag/v1.0.0">GitHub release</a> preserves this version.</p></div></div></div>''','License')
 def reading(url,kind,title,desc,sections,more=(0,1,2),extra=''):
     toc=''.join(f'<a href="#{slug}">{label}</a>' for slug,label,_ in sections)
     blocks=''.join(f'<section id="{slug}"><h2>{label}</h2>{body}</section>' for slug,label,body in sections)
@@ -228,15 +225,16 @@ def saver(label,name,area):
 reading('/guide/','Adoption guide','Use ARL 1.0 in a project','Add the English license to your project, check the scope of the grant and prepare a notice for recipients.',[
  ('apply','Apply from the command line',Path('content/apply.html').read_text()),
  ('scope','Choose the material',f'<p>Identify the files, data or weights you control. Check contributor agreements and retain notices for third-party dependencies. Make exclusions visible in the README. A label on a repository cannot supply rights that its owner lacks.</p><p>Read {ref(2)} for the grant and {ref(7)} for distribution. Check {ref(9)} if patent claims or separate authorizations are relevant.</p>'),
- ('license','Add the text manually',f'<p>Save the text file as <code>LICENSE</code> at the root of the project. For projects using several licenses, identify the files covered by each one. Preserve the notices that came with redistributed material and mark the changes you distribute.</p><div class="actions">{button("Download license text",arl+"/legalcode.txt","primary","file",True)}{txtlink("Read all 11 sections",arl)}</div>'),
+ ('license','Add the text manually',f'<p>Place <a href="{arl}/LICENSE.md" download>LICENSE.md</a> in your project root. Readers can use the file outline and follow section links on GitHub. For plain text, save the text file as <code>LICENSE</code>. For projects using several licenses, identify the files covered by each one. Preserve the notices that came with redistributed material and mark the changes you distribute.</p><div class="actions">{button("Download license text",arl+"/legalcode.txt","primary","file",True)}{txtlink("Read all 11 sections",arl)}</div>'),
  ('notice','Prepare the notice',f'''<p>Enter the year and the person or organization that holds the rights. The text updates locally as you type.</p>
  <form id="builder" aria-label="Project notice"><div class="fields"><label>Year<input name="year" inputmode="numeric" pattern="[0-9]{{4}}" maxlength="4" value="2026" required></label><label>Copyright holder<input name="holder" maxlength="150" placeholder="Your name or organization" required></label></div>
  <pre id="noticeText">{e(notice)}</pre><div class="actions">{copybtn("Copy notice","#noticeText")}<button type="submit" class="btn">Save NOTICE.txt</button></div></form>'''),
  ('reference','Use the custom identifier','<p><code>LicenseRef-AlephN-ARL-1.0</code> is a user-defined reference. For an SPDX 2.3 document, include the corresponding extracted license text. The identifier alone does not convey the terms.</p><p><a href="https://spdx.github.io/spdx-spec/v2.3/SPDX-license-expressions/">SPDX license expressions</a></p>'),
- ('packaging','Package the license','<p>For npm, use <code>"license": "SEE LICENSE IN LICENSE"</code>. For Cargo, use <code>license-file = "LICENSE"</code>. Keep the full license in the package and use the custom reference in additional metadata where supported. Check the archive before publication.</p>'+downloads('File headers and packaging examples','/guide/HOW-TO-APPLY.md'))
+ ('packaging','Package the license','<p>For npm, use <code>"license": "SEE LICENSE IN LICENSE.md"</code>. For Cargo, use <code>license-file = "LICENSE.md"</code>. Match the filename to the file you ship. Keep the full license in the package and use the custom reference in additional metadata where supported. Check the archive before publication.</p>'+downloads('File headers and packaging examples','/guide/HOW-TO-APPLY.md'))
 ],(0,5,6))
 write('/guide/HOW-TO-APPLY.md',Path('content/HOW-TO-APPLY.md').read_bytes())
 write('/guide/ARL-1.0.txt',src)
+write('/guide/templates/LICENSE.md',Path('content/templates/LICENSE.md').read_bytes())
 qs=[
  ('May a small team sell a closed-source tool?',f'Yes, if eligible. {ref(2)} expressly includes proprietary development. A distributor must preserve notices, supply a copy or durable reference, and identify distributed modifications under {ref(7)}.'),
  ('Does an AI customer support integration count?',f'{ref(1)} excludes integration alone when the third-party system serves a substantially limited and specific purpose. A service also offering general model access needs a separate assessment.'),
@@ -374,7 +372,7 @@ write('/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="htt
 write('/robots.txt','User-agent: *\nAllow: /\nSitemap: https://alephn.org/sitemap.xml\n')
 essay_inline_policy=f"""/public/why-arl
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'none'; img-src data:; script-src 'sha256-{base64.b64encode(sha256(essay_js.encode()).digest()).decode()}'; style-src 'sha256-{base64.b64encode(sha256(essay_css.encode()).digest()).decode()}'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; img-src data:; style-src 'sha256-{base64.b64encode(sha256(essay_css.encode()).digest()).decode()}'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; frame-ancestors 'none'
 """
 write('/_headers','''/*
   X-Content-Type-Options: nosniff

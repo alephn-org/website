@@ -63,24 +63,21 @@ assert len(siteurls)==16 and set(siteurls)==set(docs)-archived-{'/404.html',root
 essay_source=Path('content/why-arl.md').read_text(encoding='utf-8').rstrip()+'\n'
 essay_public=Path('public/why-arl.html').read_text(encoding='utf-8')
 essay_route=(out/'public/why-arl.html').read_text(encoding='utf-8')
-assert essay_public==essay_route and (out/'public/why-arl.md').read_text(encoding='utf-8')==essay_source
-assert Path('public/why-arl.md').read_text(encoding='utf-8')==essay_source
+assert essay_public==essay_route
+assert (out/'public/why-arl.md').read_text(encoding='utf-8')==essay_source
 essay_doc=docs['/public/why-arl.html']
 assert essay_doc.h1==1 and 'Who gets to keep learning?' in essay_public
-assert 'Source-available license without OSI approval' not in essay_public or 'source-available license without OSI approval' in essay_public.lower()
-assert len(re.findall(r'data-copy="(?:article-title|article-text|article-markdown)"',essay_public))==3
-assert 'data-save' in essay_public and "link.download='why-arl.md'" in essay_public
+assert 'source-available license without OSI approval' in essay_public
+assert 'data-copy=' not in essay_public and 'data-save' not in essay_public
 assert "https://alephn.org/licenses/arl-1.0" in essay_public
 assert "https://github.com/alephn-org/rfcs/discussions" in essay_public
-assert not re.search(r'<script\s+src=|<link[^>]+rel="stylesheet"',essay_public)
-assert '/public/why-arl?ref=home' in (out/'index.html').read_text()
+assert '<script' not in essay_public and '<link rel="stylesheet"' not in essay_public
+assert 'href="/public/why-arl"' in (out/'index.html').read_text()
 assert 'https://alephn.org/public/why-arl"' in essay_public
 essay_css=re.search(r'<style>(.*?)</style>',essay_public,re.S)[1]
-essay_js=re.search(r'<script>(.*?)</script>',essay_public,re.S)[1]
 from base64 import b64encode
 headers=(out/'_headers').read_text()
 assert re.search(r'(?m)^/public/why-arl$',headers)
-assert "script-src 'sha256-"+b64encode(sha256(essay_js.encode()).digest()).decode()+"'" in headers
 assert "style-src 'sha256-"+b64encode(sha256(essay_css.encode()).digest()).decode()+"'" in headers
 for page,target in refs:
     if page not in archived:
@@ -125,17 +122,23 @@ for path,expected in software_routes.items():
 editions=['ARL-1.0.txt','ARL-1.0.md','ARL-1.0.pdf']
 for name in editions:
     assert (assets/('legalcode.'+name.split('.')[-1])).read_bytes()==Path('content',name).read_bytes()
+repository_md=Path('content/templates/LICENSE.md').read_bytes()
+assert (assets/'LICENSE.md').read_bytes()==(out/'guide/templates/LICENSE.md').read_bytes()==repository_md
+if Path('../licenses/templates/LICENSE.md').exists():
+    assert Path('../licenses/templates/LICENSE.md').read_bytes()==repository_md
 for line in (out/'SCRIPT-SHA256SUMS').read_text().splitlines():
     digest,filename=line.split()
     script=(out/filename).read_bytes()
     assert sha256(script).hexdigest()==digest
     if filename=='arl.ps1':
         from base64 import b64decode
-        encoded=re.search(rb"FromBase64String\('([A-Za-z0-9+/=]+)'\)",script)
-        assert encoded and b64decode(encoded[1],validate=True)==text.encode()
+        encoded=re.findall(rb"FromBase64String\('([A-Za-z0-9+/=]+)'\)",script)
+        assert [b64decode(payload,validate=True) for payload in encoded]==[repository_md,text.encode()]
         assert script.isascii()
     else:
         assert script.replace(b'\r\n',b'\n').count(text.encode())==1
+        assert script.replace(b'\r\n',b'\n').count(repository_md)==1
+    assert sha256(repository_md).hexdigest().encode() in script
     assert sha256(text.encode()).hexdigest().encode() in script
 assert (out/'guide/HOW-TO-APPLY.md').read_bytes()==Path('content/HOW-TO-APPLY.md').read_bytes()
 for repo,names in [('licenses',editions+['HOW-TO-APPLY.md','arl.sh','arl.bat','arl.ps1','SCRIPT-SHA256SUMS']),('rfcs',['RFC-0001.md','TEMPLATE.md'])]:

@@ -18,4 +18,4 @@
   Content-Type: text/plain; charset=utf-8
 /public/why-arl
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'none'; img-src data:; script-src 'sha256-nO0w29nNpc7pvl81dEhI0NEOO+w23Q/Gj0Qtl98fiJ0='; style-src 'sha256-tpyZNJesqSQVN3nmqN5ZNUdVibP66OPOtwxYzSO9u50='; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; img-src data:; style-src 'sha256-v1fcAvfiBjrLBzw3CTWjwxoKz9jrRWTXZ61sGsPYBuA='; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; frame-ancestors 'none'
