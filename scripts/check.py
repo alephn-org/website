@@ -57,7 +57,27 @@ for u in re.findall(r'url\(([^)]*)\)', ''.join(p.read_text() for p in (out/'asse
  if 'data:' not in u: assert (out/'assets'/u).is_file()
 siteurls=[urlsplit(el.text).path for el in ET.parse(out/'sitemap.xml').getroot().iter() if el.tag.endswith('loc')]
 archived={url for url in docs if url.startswith('/research/')}
-assert len(siteurls)==15 and set(siteurls)==set(docs)-archived-{'/404.html',root+'/'}
+assert len(siteurls)==16 and set(siteurls)==set(docs)-archived-{'/404.html',root+'/'}
+essay_source=Path('content/why-arl.md').read_text(encoding='utf-8').rstrip()+'\n'
+essay_public=Path('public/why-arl.html').read_text(encoding='utf-8')
+essay_route=(out/'public/why-arl.html').read_text(encoding='utf-8')
+assert essay_public==essay_route and (out/'public/why-arl.md').read_text(encoding='utf-8')==essay_source
+assert Path('public/why-arl.md').read_text(encoding='utf-8')==essay_source
+essay_doc=docs['/public/why-arl.html']
+assert essay_doc.h1==1 and 'Who gets to keep learning?' in essay_public
+assert 'Source-available license without OSI approval' not in essay_public or 'source-available license without OSI approval' in essay_public.lower()
+assert len(re.findall(r'data-copy="(?:article-title|article-text|article-markdown)"',essay_public))==3
+assert 'data-save' in essay_public and "link.download='why-arl.md'" in essay_public
+assert "https://alephn.org/licenses/arl-1.0" in essay_public
+assert "https://github.com/alephn-org/rfcs/discussions" in essay_public
+assert not re.search(r'<script\s+src=|<link[^>]+rel="stylesheet"',essay_public)
+assert '/public/why-arl.html?ref=home' in (out/'index.html').read_text()
+essay_css=re.search(r'<style>(.*?)</style>',essay_public,re.S)[1]
+essay_js=re.search(r'<script>(.*?)</script>',essay_public,re.S)[1]
+from base64 import b64encode
+headers=(out/'_headers').read_text()
+assert "script-src 'sha256-"+b64encode(sha256(essay_js.encode()).digest()).decode()+"'" in headers
+assert "style-src 'sha256-"+b64encode(sha256(essay_css.encode()).digest()).decode()+"'" in headers
 for page,target in refs:
     if page not in archived:
         assert not urlsplit(urljoin(page,target)).path.startswith('/research/'),(page,target)

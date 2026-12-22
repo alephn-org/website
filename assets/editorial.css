@@ -27,6 +27,13 @@ header{border-bottom:none}
 .line-link span,.work-index i{font:1.15rem Arial,sans-serif}
 .front-seal{align-self:center;justify-self:center;width:min(96%,34rem)}
 .front-seal img{display:block;width:100%;height:auto}
+.editorial-feature{display:grid;grid-template-columns:26% 1fr;gap:1rem;border-top:1px solid #484b4c;padding-block:2.4rem 2.8rem}
+.editorial-feature-heading .label{max-width:18rem;line-height:1.65}
+.editorial-feature h2{font:400 clamp(2rem,3vw,2.8rem)/1.14 var(--display);letter-spacing:-.045em;margin-top:.8rem}
+.editorial-feature-copy{max-width:57rem}
+.editorial-feature-copy>p:first-child{font:400 clamp(1.2rem,1.65vw,1.48rem)/1.58 var(--display);letter-spacing:-.012em;color:#282a29;text-wrap:pretty}
+.editorial-feature-copy .feature-note{margin-top:.85rem;color:var(--muted);font-size:.94rem}
+.editorial-feature-copy .line-link{margin-top:1.2rem}
 .bibliography,.colophon{display:grid;grid-template-columns:26% 1fr;gap:1rem;border-top:1px solid #484b4c}
 .bibliography{padding:0 0 4rem}
 .work-meta{padding:2rem 0}
@@ -96,6 +103,11 @@ footer{background:#f1f0ea}
  .front-copy p{max-width:36rem;line-height:1.54;font-size:1.04rem;margin-bottom:1.1rem}
  .front h1{font-size:clamp(2.38rem,10.4vw,4.1rem);margin:1.08rem 0 1.24rem}
  .front-seal{width:min(94%,22rem);justify-self:center}
+ .editorial-feature{display:block;padding-block:2rem}
+ .editorial-feature-heading .label{max-width:none}
+ .editorial-feature h2{font-size:2rem;margin-top:.45rem}
+ .editorial-feature-copy{margin-top:1.2rem}
+ .editorial-feature-copy>p:first-child{font-size:1.2rem;line-height:1.6}
  .bibliography,.colophon{display:block}
  .work-meta{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;justify-content:space-between;border-bottom:1px solid var(--line);padding:1.5rem 0}
  .work-meta .line-link{margin:0;gap:.35rem;font-size:.88rem}

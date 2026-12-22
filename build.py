@@ -2,7 +2,7 @@
 from pathlib import Path
 from html import escape as e, unescape
 from hashlib import sha256
-import re, json, shutil, sys
+import re, json, shutil, sys, base64
 from urllib.parse import urlsplit
 home='https://alephn.org'
 arl='/licenses/arl-1.0'
@@ -84,6 +84,46 @@ def page(url,title,desc,body,kind='Organization',extra='',indexable=True):
 # A single source for both extensionless hosting and directory-first static servers.
 def intro(label,title,desc):
     return f'<div class="intro wrap"><div class="label">{label}</div><h1>{title}</h1><p>{desc}</p></div>'
+
+def render_essay_markdown(source):
+    """Render the limited, intentionally small Markdown vocabulary used by the essay."""
+    blocks=re.split(r'\n\s*\n',source.strip())
+    title=blocks[0].removeprefix('# ').strip()
+    def inline(text):
+        parts=re.split(r'(\[[^\]]+\]\(https?://[^\s)]+\))',text)
+        rendered=[]
+        for part in parts:
+            match=re.fullmatch(r'\[([^\]]+)\]\((https?://[^\s)]+)\)',part)
+            if match:
+                rendered.append(f'<a href="{e(match[2],quote=True)}">{e(match[1])}</a>')
+            else: rendered.append(e(part))
+        return ''.join(rendered)
+    html=[]; active=False
+    for block in blocks[1:]:
+        lines=block.splitlines()
+        if len(lines)==1 and lines[0].startswith('## '):
+            label=lines[0][3:].strip()
+            slug=re.sub(r'[^a-z0-9]+','-',label.lower()).strip('-')
+            if active:html.append('</section>')
+            html.append(f'<section id="{slug}"><h2>{e(label)}</h2>')
+            active=True
+        else:
+            html.append('<p>'+inline(' '.join(line.strip() for line in lines))+'</p>')
+    if active:html.append('</section>')
+    return title,html
+
+def build_standalone_essay(source,body,title):
+    """Create the separately openable, self-contained English article."""
+    logo=Path('assets/logo.svg').read_bytes()
+    logo_data='data:image/svg+xml;base64,'+base64.b64encode(logo).decode('ascii')
+    plain_source=re.sub(r'\[([^\]]+)\]\((https?://[^\s)]+)\)',r'\1',source.strip())
+    plain_source=re.sub(r'^#{1,2} ', '',plain_source,flags=re.M)
+    article_text=plain_source.split('\n',1)[1].lstrip()
+    markdown_text=source.rstrip()+'\n'
+    page_css='''*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#faf9f5;color:#191919;font:18px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}main{width:min(90%,760px);margin:0 auto;padding:34px 0 100px}.top{display:flex;justify-content:space-between;align-items:center;padding:0 0 22px;border-bottom:1px solid #b9bcb9}.top img{width:148px;height:auto}.top a,.essay a{color:#23476c;text-underline-offset:.2em}.label{margin:60px 0 12px;color:#485264;font:12px/1.6 ui-monospace,SFMono-Regular,monospace;letter-spacing:.08em;text-transform:uppercase}h1{font:400 clamp(42px,7vw,64px)/1.12 Georgia,"Times New Roman",serif;letter-spacing:-.045em;margin:0 0 20px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 44px}.actions button,.actions a{border:1px solid #afb6c6;border-radius:3px;padding:9px 12px;background:transparent;color:#191919;text-decoration:none;font:inherit;font-size:14px;font-weight:600;line-height:1.3;cursor:pointer}.actions button:hover,.actions a:hover{background:#ecf1ff}.essay{border-top:1px solid #d7d7d1;padding-top:30px}.essay p{margin:0 0 25px}.essay h2{font:400 32px/1.2 Georgia,"Times New Roman",serif;letter-spacing:-.035em;margin:62px 0 24px}.essay h2:after{content:"";display:block;width:46px;border-bottom:2px solid #23476c;margin-top:15px}.footer{margin-top:60px;padding-top:18px;border-top:1px solid #d7d7d1;color:#51565b;font-size:14px}.footer a{color:#23476c}.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:pre-wrap;border:0}@media(max-width:520px){main{padding-top:21px}.label{margin-top:42px}.actions{gap:7px}.actions button,.actions a{font-size:13px;padding:9px}.essay h2{font-size:28px}}'''
+    page_js='''document.addEventListener('click',async event=>{const button=event.target.closest('[data-copy]');if(!button)return;const value=document.getElementById(button.dataset.copy).textContent;try{await navigator.clipboard.writeText(value)}catch{const field=document.createElement('textarea');field.value=value;document.body.append(field);field.select();if(!document.execCommand('copy')){field.remove();return}field.remove()}button.setAttribute('data-copied','true');const label=button.textContent;button.textContent='Copied';setTimeout(()=>{button.textContent=label;button.removeAttribute('data-copied')},1800)});document.querySelector('[data-save]')?.addEventListener('click',()=>{const data=document.getElementById('article-markdown').textContent;const url=URL.createObjectURL(new Blob([data],{type:'text/markdown;charset=utf-8'}));const link=document.createElement('a');link.href=url;link.download='why-arl.md';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});'''
+    output=f'''<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="A reading essay on equal treatment, independent AI research and the principles behind ARL 1.0."><meta name="color-scheme" content="light"><link rel="canonical" href="{home}/public/why-arl.html"><meta property="og:title" content="{e(title)} | AlephN"><meta property="og:type" content="article"><meta property="og:url" content="{home}/public/why-arl.html"><meta property="og:description" content="{e(essay_description)}"><title>{e(title)} | AlephN</title><style>{page_css}</style></head><body><main><header class="top"><a href="https://alephn.org/" aria-label="AlephN home"><img src="{logo_data}" alt="AlephN"></a><a href="https://alephn.org/licenses/arl-1.0">ARL 1.0</a></header><div class="label">A public essay · AlephN</div><h1 id="article-title">{e(title)}</h1><div class="actions" aria-label="Article actions"><button type="button" data-copy="article-title">Copy title</button><button type="button" data-copy="article-text">Copy article</button><button type="button" data-copy="article-markdown">Copy Markdown</button><button type="button" data-save>Save .md</button></div><article class="essay">{''.join(body)}</article><pre class="sr" id="article-text">{e(article_text)}</pre><pre class="sr" id="article-markdown">{e(markdown_text)}</pre><footer class="footer"><a href="https://alephn.org/">AlephN</a> · <a href="https://alephn.org/licenses/arl-1.0">Read ARL 1.0</a> · <a href="https://github.com/alephn-org/rfcs/discussions">Join the discussion</a></footer></main><script>{page_js}</script></body></html>'''
+    return output,page_css,page_js
 def listing(items):
     return '<div class="listing">'+''.join(f'<a href="{u}"><span class="rowicon">{ic(icon)}</span><span><strong>{title}</strong><span>{blurb}</span></span><small>{kind}</small></a>' for icon,title,blurb,kind,u in items)+'</div>'
 catalog=json.loads(Path('assets/catalog.json').read_text())
@@ -105,6 +145,19 @@ resources.extend([
  ('rfc','Review an exception','Record evidence for all seven conditions in Section 5.','Worksheet','/reciprocity/#worksheet')])
 principle='The freedom to learn from others carries a responsibility to preserve that freedom for others.'
 page('/','AlephN','AlephN is an independent technology initiative. Compare licenses for software, designs and data, read ARL 1.0 or review a proposal.',Path('content/home.html').read_text().replace('__PRINCIPLE__',e(principle)).replace('__TOTAL__',str(total)))
+essay_source=Path('content/why-arl.md').read_text(encoding='utf-8')
+essay_title,essay_body=render_essay_markdown(essay_source)
+essay_description='A reading essay on equal treatment, independent AI research and the principles behind the AlephN Reciprocal License 1.0.'
+essay_html,essay_css,essay_js=build_standalone_essay(essay_source,essay_body,essay_title)
+essay_file=Path('public/why-arl.html')
+essay_file.parent.mkdir(parents=True,exist_ok=True)
+essay_file.write_text(essay_html,encoding='utf-8')
+Path('public/why-arl.md').write_text(essay_source.rstrip()+'\n',encoding='utf-8')
+write('/public/why-arl.html',essay_html)
+write('/public/why-arl.md',essay_source.rstrip()+'\n')
+urlset.append('/public/why-arl.html')
+essay_plain=re.sub(r'\[([^\]]+)\]\((https?://[^\s)]+)\)',r'\1',essay_source)
+record('/public/why-arl.html',essay_title,'Essay',essay_description,essay_plain)
 page('/licenses/','Licenses','Compare licenses for new projects, read ARL 1.0 and prepare a project notice.',intro('Public licensing','Licenses','Compare the terms for distributing software, sharing a design or running a service. For an existing project, start with the exact license in its notice.')+
  '<section class="wrap shelf">'+listing([resources[6]])+'<div class="actions">'+button('Choose a license','/licenses/choose/','primary')+txtlink(f'Browse all {total} options','/licenses/choose/#catalog')+txtlink('Compare MIT, Apache 2.0 and ARL','/licenses/choose/?compare=MIT,Apache-2.0,ARL-1.0#compare')+'</div></section>'+
  '<section class="wrap splitsheet"><div><h2>AlephN Reciprocal License</h2><p class="metadata">Version 1.0 &nbsp; / &nbsp; English &nbsp; / &nbsp; Source-available</p><p>Eligible developers can sell proprietary software without publishing their source. Restrictions imposed by a general-purpose AI provider on research, distillation or competition may affect its eligibility across the entity. Misleading capability reductions and integrated affiliates also require review.</p><div class="actions">'+button('Read ARL 1.0',arl,'primary')+button('Apply ARL','/guide/#apply')+button('PDF',arl+'/legalcode.pdf',download=True)+'</div></div><aside><div class="label">Custom identifier</div><code>LicenseRef-AlephN-ARL-1.0</code><p>ARL 1.0 has no OSI approval. Include the full text in your project. Check the license requirements of your users and dependencies.</p></aside></section><section class="wrap shelf"><h2>Using ARL 1.0</h2>'+listing([resources[i] for i in (1,2,4,5)])+'</section>','Licensing')
@@ -319,6 +372,10 @@ write(arl+'/index.html',(out/'licenses/arl-1.0.html').read_bytes())
 write('/assets/index.json',json.dumps(index,ensure_ascii=False,separators=(',',':')))
 write('/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{home}{u}</loc></url>\n' for u in urlset)+'</urlset>')
 write('/robots.txt','User-agent: *\nAllow: /\nSitemap: https://alephn.org/sitemap.xml\n')
+essay_inline_policy=f"""/public/why-arl.html
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; img-src data:; script-src 'sha256-{base64.b64encode(sha256(essay_js.encode()).digest()).decode()}'; style-src 'sha256-{base64.b64encode(sha256(essay_css.encode()).digest()).decode()}'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; frame-ancestors 'none'
+"""
 write('/_headers','''/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
@@ -337,5 +394,5 @@ write('/_headers','''/*
   Content-Type: text/plain; charset=utf-8
 /licenses/arl-1.0/legalcode.txt
   Content-Type: text/plain; charset=utf-8
-''')
+'''+essay_inline_policy)
 print('Built',len(urlset),'pages plus 404 and',len(index),'search entries')
