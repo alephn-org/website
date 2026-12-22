@@ -40,13 +40,15 @@ for p in sorted(out.rglob('*.html')):
  assert not re.search('working reconstruction|draft 0\\.3|for final release only|not a final license',html,re.I),url
  doc=Parser(url);doc.feed(html);doc.close();docs[url]=doc
  assert doc.h1==1,url
- assert 'https://alephn.org'+(root if url==root+'/' else url) in html
+ canonical='https://alephn.org/public/why-arl' if url=='/public/why-arl.html' else 'https://alephn.org'+(root if url==root+'/' else url)
+ assert canonical in html
 for key in [root,root+'/']:
  doc=docs[key]
  actual=''.join(doc.body).split()
  assert text.split()==actual,(key,len(actual),len(text.split()))
  assert all('section-5-'+k in doc.ids for k in 'abcdefg')
  assert all('section-'+str(k) in doc.ids for k in range(1,14))
+docs['/public/why-arl']=docs['/public/why-arl.html']
 assert (out/'licenses/arl-1.0/index.html').read_bytes()==(out/'licenses/arl-1.0.html').read_bytes()
 for obj in json.loads((out/'assets/index.json').read_text()):refs.append(('/search/',obj['url']))
 for page,target in refs:
@@ -57,7 +59,7 @@ for u in re.findall(r'url\(([^)]*)\)', ''.join(p.read_text() for p in (out/'asse
  if 'data:' not in u: assert (out/'assets'/u).is_file()
 siteurls=[urlsplit(el.text).path for el in ET.parse(out/'sitemap.xml').getroot().iter() if el.tag.endswith('loc')]
 archived={url for url in docs if url.startswith('/research/')}
-assert len(siteurls)==16 and set(siteurls)==set(docs)-archived-{'/404.html',root+'/'}
+assert len(siteurls)==16 and set(siteurls)==set(docs)-archived-{'/404.html',root+'/','/public/why-arl.html'}
 essay_source=Path('content/why-arl.md').read_text(encoding='utf-8').rstrip()+'\n'
 essay_public=Path('public/why-arl.html').read_text(encoding='utf-8')
 essay_route=(out/'public/why-arl.html').read_text(encoding='utf-8')
@@ -71,7 +73,8 @@ assert 'data-save' in essay_public and "link.download='why-arl.md'" in essay_pub
 assert "https://alephn.org/licenses/arl-1.0" in essay_public
 assert "https://github.com/alephn-org/rfcs/discussions" in essay_public
 assert not re.search(r'<script\s+src=|<link[^>]+rel="stylesheet"',essay_public)
-assert '/public/why-arl.html?ref=home' in (out/'index.html').read_text()
+assert '/public/why-arl?ref=home' in (out/'index.html').read_text()
+assert 'https://alephn.org/public/why-arl"' in essay_public
 essay_css=re.search(r'<style>(.*?)</style>',essay_public,re.S)[1]
 essay_js=re.search(r'<script>(.*?)</script>',essay_public,re.S)[1]
 from base64 import b64encode
