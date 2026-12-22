@@ -8,19 +8,15 @@ Identify the copyright holders and the rights they can grant. Check contributor 
 
 ## Apply from the project root
 
-Run one command from the project root to create [LICENSE.md](templates/LICENSE.md). In GitHub, open the file outline to jump to a section. The numbered references link to the relevant sections within the file. Each command points to a fixed revision of the [scripts](https://github.com/alephn-org/licenses/tree/d192cfa5561c58f932e8e918ff48d618844e7096). Review that revision before running it. The script checks the embedded English license before writing it.
+Run one command from the project root to create [LICENSE.md](templates/LICENSE.md). In GitHub, open the file outline to jump to a section. Each command points to a fixed revision of the [scripts](https://github.com/alephn-org/licenses/tree/571bebeef76b465319aead0932d0a1d1c5911e37). Review that revision before running it. The script checks the embedded English license before writing it.
 
-**macOS or Linux**
+### macOS or Linux
 
-~~~sh
-curl -fsSL https://raw.githubusercontent.com/alephn-org/licenses/d192cfa5561c58f932e8e918ff48d618844e7096/arl.sh | sh -s -- new-md
-~~~
+    curl -fsSL https://raw.githubusercontent.com/alephn-org/licenses/571bebeef76b465319aead0932d0a1d1c5911e37/arl.sh | sh -s -- new-md
 
-**Windows PowerShell**
+### Windows PowerShell
 
-~~~powershell
-& ([scriptblock]::Create((curl.exe -fsSL https://raw.githubusercontent.com/alephn-org/licenses/d192cfa5561c58f932e8e918ff48d618844e7096/arl.ps1 | Out-String))) new-md
-~~~
+    & ([scriptblock]::Create((curl.exe -fsSL https://raw.githubusercontent.com/alephn-org/licenses/571bebeef76b465319aead0932d0a1d1c5911e37/arl.ps1 | Out-String))) new-md
 
 For a plain-text `LICENSE`, use `new` in place of `new-md`. To replace an existing license, use `replace`. Confirm that you have the right to change the terms and preserve third-party notices. On Unix the script needs `sha256sum` or `shasum`.
 
