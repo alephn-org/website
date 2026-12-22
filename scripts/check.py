@@ -79,6 +79,7 @@ essay_css=re.search(r'<style>(.*?)</style>',essay_public,re.S)[1]
 essay_js=re.search(r'<script>(.*?)</script>',essay_public,re.S)[1]
 from base64 import b64encode
 headers=(out/'_headers').read_text()
+assert re.search(r'(?m)^/public/why-arl$',headers)
 assert "script-src 'sha256-"+b64encode(sha256(essay_js.encode()).digest()).decode()+"'" in headers
 assert "style-src 'sha256-"+b64encode(sha256(essay_css.encode()).digest()).decode()+"'" in headers
 for page,target in refs:

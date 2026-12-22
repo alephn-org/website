@@ -372,7 +372,7 @@ write(arl+'/index.html',(out/'licenses/arl-1.0.html').read_bytes())
 write('/assets/index.json',json.dumps(index,ensure_ascii=False,separators=(',',':')))
 write('/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{home}{u}</loc></url>\n' for u in urlset)+'</urlset>')
 write('/robots.txt','User-agent: *\nAllow: /\nSitemap: https://alephn.org/sitemap.xml\n')
-essay_inline_policy=f"""/public/why-arl.html
+essay_inline_policy=f"""/public/why-arl
   ! Content-Security-Policy
   Content-Security-Policy: default-src 'none'; img-src data:; script-src 'sha256-{base64.b64encode(sha256(essay_js.encode()).digest()).decode()}'; style-src 'sha256-{base64.b64encode(sha256(essay_css.encode()).digest()).decode()}'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; frame-ancestors 'none'
 """
